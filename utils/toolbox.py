@@ -9,6 +9,7 @@ Peek inside if you're curious, but you don't need to edit this file.
 
 import ast
 import json
+import math
 import operator
 import urllib.parse
 import urllib.request
@@ -37,8 +38,14 @@ def _evaluate(node):
         return node.value
     if isinstance(node, ast.BinOp) and type(node.op) in _OPERATORS:
         left, right = _evaluate(node.left), _evaluate(node.right)
-        if isinstance(node.op, ast.Pow) and abs(right) > 100:
-            raise ValueError("exponent too large")
+        if isinstance(node.op, ast.Pow):
+            if abs(right) > 100:
+                raise ValueError("exponent too large")
+            # A small exponent on a huge base is huge too: ((10**100)**100)**100
+            # would take ages and freeze the agent. Refuse answers with more
+            # than 1,000 digits instead of working them out.
+            if abs(left) > 1 and abs(right) * math.log10(abs(left)) > 1000:
+                raise ValueError("the answer would be too large")
         return _OPERATORS[type(node.op)](left, right)
     if isinstance(node, ast.UnaryOp) and type(node.op) in _OPERATORS:
         return _OPERATORS[type(node.op)](_evaluate(node.operand))
