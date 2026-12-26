@@ -54,7 +54,7 @@ def ask_agent(messages):
 
         # No tool requests means the model is done: that's the final answer.
         if not reply.tool_calls:
-            return reply.content
+            return reply.content or "(The model sent an empty reply. Try asking again.)"
 
         # Otherwise, save the request exactly as the model sent it (Gemini needs
         # its hidden "thought signature" back), run every tool, and loop again.
@@ -87,13 +87,15 @@ def main():
         if not user_input:
             continue
 
+        turn_start = len(messages)
         messages.append({"role": "user", "content": user_input})
         try:
             reply = ask_agent(messages)
             print("Agent:", reply, "\n")
             messages.append({"role": "assistant", "content": reply})  # remember what it said
         except Exception as error:  # e.g. no Wi-Fi, or "429" = too many requests
-            print(f"(Couldn't reach the model: {error}\n Wait a few seconds and try again.)\n")
+            del messages[turn_start:]  # forget the failed question so the next one starts clean
+            print(f"(Something went wrong: {error}\n Wait a few seconds and try again.)\n")
 
 
 # ===========================================================================

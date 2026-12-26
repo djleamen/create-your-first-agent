@@ -61,6 +61,7 @@ def main():
     # TODO 2a: Right now you only get one question. Wrap the lines below in
     #          a `while True:` loop, and `break` when the user types 'quit'.
     user_input = input("You: ").strip()
+    turn_start = len(messages)
     messages.append({"role": "user", "content": user_input})
     try:
         reply = ask_agent(messages)
@@ -68,7 +69,8 @@ def main():
         # TODO 2b: Remember the reply by adding it to the list:
         #          messages.append({"role": "assistant", "content": reply})
     except Exception as error:  # e.g. no Wi-Fi, or "429" = too many requests
-        print(f"(Couldn't reach the model: {error}\n Wait a few seconds and try again.)\n")
+        del messages[turn_start:]  # forget the failed question so the next one starts clean
+        print(f"(Something went wrong: {error}\n Wait a few seconds and try again.)\n")
 
 
 # ===========================================================================
