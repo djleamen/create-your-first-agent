@@ -6,6 +6,10 @@ In one session you'll build a working AI agent from scratch in Python. It can ho
 
 No AI experience needed. If you've written a `for` loop in any language, you're ready.
 
+The finished agent, here running on a small local model:
+
+![Terminal chat: the agent uses the calculator and the clock, and remembers the first question](docs/agent.png)
+
 ---
 
 ## What's an AI agent?
@@ -40,7 +44,7 @@ You ask a question
 ### 2. Get the code
 
 ```bash
-git clone <THIS-REPO-URL>
+git clone https://github.com/djleamen/create-your-first-agent
 cd create-your-first-agent
 ```
 
